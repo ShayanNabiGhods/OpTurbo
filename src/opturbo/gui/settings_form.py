@@ -15,7 +15,7 @@ class SettingsFormMixin:
                             two_columns: bool = False,
                             include: set[str] | None = None,
                             inline_help: bool = True) -> None:
-        """Create labeled entries for every field in a settings dataclass."""
+        """Create field variables for all settings and widgets for selected fields."""
         row = 0
         container = parent
         all_fields = list(fields(cls))

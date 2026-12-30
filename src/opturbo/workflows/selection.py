@@ -16,6 +16,7 @@ class Workflow(Protocol):
     """Common runner factory exposed by each workflow implementation."""
 
     title: str
+    tool_path_fields: tuple[str, ...]
 
     def create_runner(
         self,

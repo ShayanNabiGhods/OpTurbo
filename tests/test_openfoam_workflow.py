@@ -13,6 +13,7 @@ from opturbo.workflows.axisymmetric_2d_open_turbine.geometry.parameters import (
     OUTPUT_NAMES,
     OpenTurbineParameters,
 )
+from opturbo.workflows.axisymmetric_2d_open_turbine.runner import OpenTurbineRunner
 from opturbo.workflows.axisymmetric_2d_open_turbine_openfoam.case import (
     radial_zone_edges,
     write_block_mesh_dict,
@@ -45,7 +46,9 @@ class OpenFoamWorkflowTests(unittest.TestCase):
         self.assertEqual(loaded.openfoam, config.openfoam)
         self.assertTrue(workflow.run_only)
         self.assertEqual(workflow.title, "2D axisymmetric open turbine (OpenFOAM)")
-        self.assertEqual(type(workflow.create_runner()).__name__, "OpenFoamOpenTurbineRunner")
+        runner = workflow.create_runner()
+        self.assertEqual(type(runner).__name__, "OpenFoamOpenTurbineRunner")
+        self.assertNotIsInstance(runner, OpenTurbineRunner)
         # Projects saved before the OpenFOAM option existed still load with defaults.
         old = config.to_dict()
         old.pop("openfoam")

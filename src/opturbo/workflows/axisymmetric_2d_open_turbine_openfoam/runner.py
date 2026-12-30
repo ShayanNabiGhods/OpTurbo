@@ -17,8 +17,8 @@ import uuid
 from ...models import ProjectConfig
 from ...pipeline.process import require_executable, run_streaming
 from ...storage import atomic_json
+from ..axisymmetric_2d_open_turbine.base import OpenTurbineWorkflowBase
 from ..axisymmetric_2d_open_turbine.geometry.parameters import OUTPUT_NAMES, OpenTurbineParameters
-from ..axisymmetric_2d_open_turbine.runner import OpenTurbineRunner
 from ..axisymmetric_2d.cfd.bem import performance, solve, sources_from
 from ..axisymmetric_2d.cfd.coupling import initial_sources, relax, write_source_terms
 from ..axisymmetric_2d.cfd.resources import load_airfoil, load_blade, load_setup
@@ -53,7 +53,7 @@ def windows_path_to_wsl(path: Path | str, mount_root: str = "/mnt") -> str:
     raise ValueError(f"Cannot map this path into WSL: {raw}")
 
 
-class OpenFoamOpenTurbineRunner(OpenTurbineRunner):
+class OpenFoamOpenTurbineRunner(OpenTurbineWorkflowBase):
     """Run an axisymmetric open turbine through FreeCAD and OpenFOAM 14."""
 
     run_only = True
@@ -426,7 +426,7 @@ class OpenFoamOpenTurbineRunner(OpenTurbineRunner):
     @staticmethod
     def _validate_settings(config: ProjectConfig) -> None:
         """Validate geometry, operating point, mesh, solver, and WSL settings."""
-        geometry = OpenTurbineRunner._geometry_parameters(config)
+        geometry = OpenFoamOpenTurbineRunner._geometry_parameters(config)
         if any(abs(value) > 1e-9 for value in (
             geometry.domain_origin_r, geometry.resolution_origin_r, geometry.hub_origin_r,
         )):

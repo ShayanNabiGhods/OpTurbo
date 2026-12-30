@@ -98,6 +98,8 @@ LABELS = {
     "mutation_rate": "Mutation probability",
     "mutation_scale": "Mutation scale (fraction of range)",
     "random_seed": "Random seed",
+    "convergence_patience": "Convergence patience (generations)",
+    "convergence_tolerance_percent": "Relative fitness tolerance (%)",
     "objective": "Optimization criterion",
     "overlap_preparation": "Overlap meshing with Fluent (experimental)",
 }
@@ -196,4 +198,6 @@ FIELD_HELP = {
     "mutation_rate": "Probability that each gene is randomly perturbed in a child.",
     "mutation_scale": "Standard deviation of a mutation as a fraction of that variable's range.",
     "random_seed": "Fixed seed that makes the optimization sequence reproducible.",
+    "convergence_patience": "Stop after this many complete generations without a relative best-fitness improvement at least as large as the configured tolerance. The first generation establishes the baseline.",
+    "convergence_tolerance_percent": "Relative improvement in the best objective value required to reset the convergence patience. Default 0.5% for 3 consecutive generations is a practical stopping rule for expensive CFD evaluations.",
 }

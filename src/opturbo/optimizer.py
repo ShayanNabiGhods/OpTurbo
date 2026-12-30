@@ -34,6 +34,8 @@ class GeneticAlgorithm:
         self.variables = [variable for variable in variables if variable.optimize]
         self.settings = settings
         self.random = random.Random(settings.random_seed)
+        self.converged = False
+        self.generations_completed = 0
         if settings.objective not in OBJECTIVES:
             raise ValueError(f"Unknown optimization objective: {settings.objective}")
         if not self.variables:
@@ -44,6 +46,11 @@ class GeneticAlgorithm:
             raise ValueError("Elite count must be smaller than the population.")
         if settings.generations < 1 or settings.tournament_size < 1:
             raise ValueError("Generations and tournament size must be positive.")
+        if settings.convergence_patience < 1:
+            raise ValueError("Convergence patience must be at least one generation.")
+        if (not math.isfinite(settings.convergence_tolerance_percent)
+                or not 0 < settings.convergence_tolerance_percent <= 100):
+            raise ValueError("Relative fitness tolerance must be greater than 0 and no more than 100 percent.")
         if not 0 <= settings.crossover_rate <= 1 or not 0 <= settings.mutation_rate <= 1:
             raise ValueError("Crossover and mutation probabilities must be between 0 and 1.")
         if not math.isfinite(settings.mutation_scale) or settings.mutation_scale < 0:
@@ -89,11 +96,15 @@ class GeneticAlgorithm:
         resume_results: ResumeResults | None = None,
     ) -> Individual:
         """Run all generations and return the best evaluated individual."""
+        self.converged = False
+        self.generations_completed = 0
         population = [Individual(self._baseline_genome())]
         population.extend(Individual(self._random_genome()) for _ in range(self.settings.population_size - 1))
         best: Individual | None = None
         evaluation_number = 0
+        stagnant_generations = 0
         for generation in range(1, self.settings.generations + 1):
+            previous_best = best.fitness if best is not None else None
             pending = [(index, item.genome.copy()) for index, item in enumerate(population, 1)
                        if item.fitness is None]
 
@@ -170,6 +181,20 @@ class GeneticAlgorithm:
                         on_result(event)
                     if best is None or fitness > (best.fitness if best.fitness is not None else float("-inf")):
                         best = Individual(individual.genome.copy(), fitness, result.copy())
+            self.generations_completed = generation
+            if previous_best is not None and best is not None:
+                improvement = best.fitness - previous_best
+                scale = max(abs(previous_best), abs(best.fitness), 1e-12)
+                required_improvement = (
+                    self.settings.convergence_tolerance_percent / 100.0 * scale
+                )
+                if improvement < required_improvement:
+                    stagnant_generations += 1
+                else:
+                    stagnant_generations = 0
+                if stagnant_generations >= self.settings.convergence_patience:
+                    self.converged = True
+                    break
             if generation == self.settings.generations:
                 break
             population.sort(key=lambda item: item.fitness if item.fitness is not None else float("-inf"), reverse=True)

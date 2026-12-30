@@ -16,6 +16,7 @@ class Axisymmetric2DOpenTurbineWorkflow:
     workflow_id = "axisymmetric_2d_open_turbine"
     title = "2D axisymmetric open turbine"
     run_only = True
+    tool_path_fields = ("freecad", "spaceclaim", "workbench", "fluent")
 
     @property
     def resources(self) -> Path:

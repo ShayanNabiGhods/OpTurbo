@@ -67,6 +67,10 @@ def validate_project_settings(config: ProjectConfig) -> None:
         raise ValueError("Inflation must contain at least one layer.")
     if config.cfd.stations < 2 or config.cfd.max_outer_iterations < 1:
         raise ValueError("CFD stations and iteration counts are too small.")
+    if config.ga.convergence_patience < 1:
+        raise ValueError("Optimization convergence patience must be at least one generation.")
+    if not 0 < config.ga.convergence_tolerance_percent <= 100:
+        raise ValueError("Relative fitness tolerance must be greater than 0 and no more than 100 percent.")
     if config.openfoam.max_global_cells < 1000:
         raise ValueError("OpenFOAM maximum cell count must be at least 1000.")
     if config.openfoam.solver_tolerance <= 0:

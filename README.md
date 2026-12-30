@@ -154,9 +154,11 @@ memory and may require concurrent ANSYS licenses.
 
 The genetic algorithm uses real-valued design variables, tournament selection,
 arithmetic crossover, Gaussian mutation, bounds clamping, and elitism. Its
-random seed makes a run reproducible. Start with a small population and a small
-number of generations, and use **Evaluate current design** to check the local
-engineering-software setup first.
+random seed makes a run reproducible. By default it stops after three complete
+generations without a 0.5% relative improvement in the best objective value,
+or at the configured generation limit. Start with a small population and a
+small number of generations, and use **Evaluate current design** to check the
+local engineering-software setup first.
 
 **Resume previous optimization** continues from saved state. Completed
 candidate results are reused; only candidates without saved results are

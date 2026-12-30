@@ -40,13 +40,11 @@ class OptimizationControlsMixin:
                 (section == "geometry" and
                  (name.startswith("duct_") or name == "design_type")) or
                 (section == "mesh" and name == "duct_size_cm") or
-                (section == "tools" and name == "handoff_dir") or
                 (section == "cfd" and name in {
                     "source_initialization", "previous_source_weight"})
             )
             if openfoam:
                 is_hidden_for_open_workflow = is_hidden_for_open_workflow or (
-                    (section == "tools" and name in {"spaceclaim", "workbench", "fluent"}) or
                     (section == "mesh" and name in {
                         "growth_rate", "cpu_cores", "method", "curvature_angle_deg",
                         "inflation_enabled", "inflation_layers", "inflation_max_thickness_cm",
@@ -59,11 +57,6 @@ class OptimizationControlsMixin:
                         "residual_k", "residual_epsilon", "residual_omega", "residual_nut",
                     })
                 )
-            elif section == "tools" and name in {
-                "wsl_executable", "wsl_distribution", "openfoam_bashrc", "wsl_mount_root",
-                "wsl_work_root",
-            }:
-                is_hidden_for_open_workflow = True
             if not is_hidden_for_open_workflow:
                 continue
             for control in controls:

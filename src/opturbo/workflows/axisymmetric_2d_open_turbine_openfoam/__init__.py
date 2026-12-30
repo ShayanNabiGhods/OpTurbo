@@ -16,6 +16,10 @@ class Axisymmetric2DOpenTurbineOpenFoamWorkflow:
     workflow_id = "axisymmetric_2d_open_turbine_openfoam"
     title = "2D axisymmetric open turbine (OpenFOAM)"
     run_only = True
+    tool_path_fields = (
+        "freecad", "wsl_executable", "wsl_distribution", "openfoam_bashrc",
+        "wsl_mount_root", "wsl_work_root",
+    )
 
     @property
     def resources(self) -> Path:

@@ -177,13 +177,17 @@ class OptimizationWorkerMixin:
             if (not self.stop_requested.is_set() and best.result
                     and best.result.get("status") in {"failed", "skipped_fluent_crash"}):
                 raise RuntimeError("Every candidate failed; optimization ran through the configured candidates but found no valid result.")
-            run_status = "stopped" if self.stop_requested.is_set() else "finished"
+            run_status = ("stopped" if self.stop_requested.is_set() else
+                          f"converged after {optimizer.generations_completed} generations"
+                          if optimizer.converged else "finished")
             state_data = store.load_optimization_state() or {}
             state_data.update({
                 "run_id": run_id,
                 "status": "stopped" if self.stop_requested.is_set() else "completed",
                 "configuration": config.to_dict(),
                 "completed_candidates": len(resume_results),
+                "generations_completed": optimizer.generations_completed,
+                "converged": optimizer.converged,
             })
             store.save_optimization_state(state_data)
             label = OBJECTIVES[config.ga.objective]
