@@ -433,19 +433,19 @@ class GraphExplorerViewMixin:
             self._clear_graph_rows()
             return
         rows = plan.get("rows", [])
-        x_values: list[float] = []
         y_values: list[float] = []
         for row in rows:
             values = row.get("parameter_values", {})
             if y_field in values:
-                x_values.append(float(row.get("index", 0)))
                 y_values.append(float(values[y_field]))
         self.graph_plot.title = "Parameter study plan preview"
         self.graph_plot.x_label = "Study row (-)"
         self.graph_plot.y_label = self._graph_field_label(y_field)
         self.graph_plot.scatter = False
         self.graph_plot.markers = True
-        self.graph_plot.set_series([(self._graph_field_label(y_field), y_values)], x_values=x_values)
+        # Plan rows are consecutive ordinals; the plot's index axis keeps their
+        # labels integral instead of inventing fractional study-row positions.
+        self.graph_plot.set_series([(self._graph_field_label(y_field), y_values)])
         self.graph_plot_status_var.set(
             f"Plan preview: {plan.get('row_count', 0)} row(s), {plan.get('method', '')}. "
             "Planned parameter values only; no CFD/BEM outputs are available.")

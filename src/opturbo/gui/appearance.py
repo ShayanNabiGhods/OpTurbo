@@ -54,6 +54,20 @@ class AppearanceMixin:
         style.configure("TLabelframe.Label", background=colors["background"], foreground=colors["text"], font=("Segoe UI", size, "bold"))
         style.configure("TButton", font=("Segoe UI", size), padding=(7, 4))
         style.configure("TEntry", fieldbackground=colors["surface"], foreground=colors["text"])
+        style.configure(
+            "TCheckbutton", background=colors["background"], foreground=colors["text"],
+            indicatorbackground=colors["surface"], indicatorforeground=colors["text"],
+        )
+        style.map(
+            "TCheckbutton",
+            background=[("disabled", colors["background"]), ("active", colors["background"]),
+                        ("!disabled", colors["background"])],
+            foreground=[("disabled", colors["muted"]), ("!disabled", colors["text"])],
+            indicatorbackground=[("disabled", colors["surface"]), ("selected", colors["surface"]),
+                                 ("!selected", colors["surface"])],
+            indicatorforeground=[("disabled", colors["muted"]), ("selected", colors["text"]),
+                                 ("!selected", colors["text"])],
+        )
         style.configure("TCombobox", fieldbackground=colors["surface"], foreground=colors["text"],
                         arrowcolor=colors["text"])
         style.map(
