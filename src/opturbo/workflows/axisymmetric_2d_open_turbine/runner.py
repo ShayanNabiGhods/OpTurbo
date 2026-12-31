@@ -18,33 +18,21 @@ from ...storage import atomic_json
 from ..axisymmetric_2d.mesh_study import mesh_cell_count
 from ..axisymmetric_2d.pipeline.adapters.fluent import FluentBEMStage
 from ..axisymmetric_2d.pipeline.adapters.meshing import AnsysMeshingStage
+from .base import OpenTurbineWorkflowBase
 from .geometry.parameters import OUTPUT_NAMES, OpenTurbineParameters
-from .geometry.validation import validate_parameters
 
 
-class OpenTurbineRunner:
+class OpenTurbineRunner(OpenTurbineWorkflowBase):
     """Run FreeCAD, SpaceClaim, ANSYS Meshing, and Fluent/BEM per candidate."""
 
     run_only = True
 
     def __init__(self, application_root: Path, emit: Callable[[str], None] = print,
                  cancel: Callable[[], bool] | None = None):
-        self.root = Path(application_root)
+        super().__init__(application_root, emit=emit, cancel=cancel)
         self.resources = self.root / "resources" / "workflows" / "axisymmetric_2d_open_turbine"
         self.workflow_resources = self.resources
-        self.emit = emit
-        self.cancel = cancel
         self.cfd_stage = FluentBEMStage(self)
-
-    @staticmethod
-    def _geometry_parameters(config: ProjectConfig) -> OpenTurbineParameters:
-        """Read only the domain and rotor geometry used by the open workflow."""
-        parameters = OpenTurbineParameters(**{
-            name: getattr(config.geometry, name)
-            for name in OpenTurbineParameters.__dataclass_fields__
-        })
-        validate_parameters(parameters)
-        return parameters
 
     def generate_assembly(self, config: ProjectConfig, candidate_dir: Path) -> Path:
         """Export the five open-turbine STEP files into a fresh candidate."""
@@ -335,9 +323,3 @@ class OpenTurbineRunner:
                      if key != "duct_size_cm"},
             "cfd": cfd_settings,
         }
-
-    @staticmethod
-    def _require_empty_candidate(candidate_dir: Path) -> None:
-        """Prevent a candidate run from overwriting existing user results."""
-        if candidate_dir.exists() and any(candidate_dir.iterdir()):
-            raise FileExistsError(f"Refusing to overwrite candidate results: {candidate_dir}")

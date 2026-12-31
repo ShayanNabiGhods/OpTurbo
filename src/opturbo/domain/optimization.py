@@ -15,5 +15,7 @@ class GaSettings:
     mutation_rate: float = 0.20
     mutation_scale: float = 0.10
     random_seed: int = 42
+    convergence_patience: int = 3
+    convergence_tolerance_percent: float = 0.5
     overlap_preparation: bool = False
     objective: str = "cp"

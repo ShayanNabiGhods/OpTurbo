@@ -61,12 +61,27 @@ class ProjectViewMixin:
         project_box.columnconfigure(1, weight=1)
         tools = ttk.LabelFrame(right, text="Installed engineering tools", padding=12)
         tools.pack(fill="both", expand=True)
-        self._add_dataclass_form(tools, "tools", ToolPaths, browse_paths=True)
+        self.tool_paths_form = ttk.Frame(tools)
+        self.tool_paths_form.pack(fill="x")
+        self._refresh_tool_path_form()
         note = ("SpaceClaim handoff is intentionally fixed at C:\\OpTurbo\\Temp Files. "
                 "The application stages files there and copies all results into the selected workflow folder.")
         self.workflow_note_label = ttk.Label(left, text=note, style="Subtitle.TLabel", wraplength=480,
                                              justify="left")
         self.workflow_note_label.pack(fill="x", pady=14)
+
+    def _refresh_tool_path_form(self) -> None:
+        """Render only the executable and directory rows used by this workflow."""
+        setting_controls = getattr(self, "setting_controls", {})
+        for name in ToolPaths.__dataclass_fields__:
+            setting_controls.pop(("tools", name), None)
+        for child in self.tool_paths_form.winfo_children():
+            child.destroy()
+        workflow = get_workflow(self.workflow_id_var.get(), APP_ROOT)
+        self._add_dataclass_form(
+            self.tool_paths_form, "tools", ToolPaths, browse_paths=True,
+            include=set(workflow.tool_path_fields),
+        )
 
     def _browse_tool(self, variable: tk.Variable) -> None:
         path = filedialog.askopenfilename(title="Select executable", filetypes=[("Executable", "*.exe"), ("All files", "*.*")])
@@ -156,7 +171,8 @@ class ProjectViewMixin:
         self.save_dir_var.set(self.config_model.save_dir)
         self.workflow_id_var.set(self.config_model.workflow_id)
         self.workflow_label_var.set(get_workflow(self.config_model.workflow_id, APP_ROOT).title)
-        for section in ("tools", "geometry", "mesh", "cfd", "ga"):
+        self._refresh_tool_path_form()
+        for section in ("tools", "geometry", "mesh", "cfd", "openfoam", "ga"):
             settings = getattr(self.config_model, section)
             for item in fields(settings):
                 variable = self.field_vars[(section, item.name)]
@@ -188,5 +204,6 @@ class ProjectViewMixin:
     def _select_workflow(self, _event: object | None = None) -> None:
         """Store the selected workflow ID while showing its readable title."""
         self.workflow_id_var.set(self.workflow_label_to_id[self.workflow_label_var.get()])
+        self._refresh_tool_path_form()
         self._apply_workflow_mode()
         self._handle_cfd_table_workflow_change()

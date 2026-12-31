@@ -12,8 +12,10 @@ opturbo/
 ├── gui/                        # Tkinter interface; see gui/README.md
 ├── domain/                     # Project/design/mesh/CFD/GA models; see README
 ├── workflows/
-│   ├── selection.py            # Saved workflow ID to implementation lookup
-│   └── axisymmetric_2d/         # Current FreeCAD → SpaceClaim → Meshing → CFD
+│   ├── selection.py                       # Saved workflow ID to implementation lookup
+│   ├── axisymmetric_2d/                   # Ducted FreeCAD → SpaceClaim → ANSYS → Fluent
+│   ├── axisymmetric_2d_open_turbine/      # Open FreeCAD → SpaceClaim → ANSYS → Fluent
+│   └── axisymmetric_2d_open_turbine_openfoam/ # Open FreeCAD → WSL OpenFOAM
 ├── pipeline/                   # Process helpers and workflow-aware aerodynamic CSV operations
 ├── simple_bem.py               # CFD-free BEM induction solver and TSR sweeps
 ├── geometry/                   # Compatibility exports for 2D geometry

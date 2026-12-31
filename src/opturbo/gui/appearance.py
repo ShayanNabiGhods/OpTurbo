@@ -54,6 +54,20 @@ class AppearanceMixin:
         style.configure("TLabelframe.Label", background=colors["background"], foreground=colors["text"], font=("Segoe UI", size, "bold"))
         style.configure("TButton", font=("Segoe UI", size), padding=(7, 4))
         style.configure("TEntry", fieldbackground=colors["surface"], foreground=colors["text"])
+        style.configure(
+            "TCheckbutton", background=colors["background"], foreground=colors["text"],
+            indicatorbackground=colors["surface"], indicatorforeground=colors["text"],
+        )
+        style.map(
+            "TCheckbutton",
+            background=[("disabled", colors["background"]), ("active", colors["background"]),
+                        ("!disabled", colors["background"])],
+            foreground=[("disabled", colors["muted"]), ("!disabled", colors["text"])],
+            indicatorbackground=[("disabled", colors["surface"]), ("selected", colors["surface"]),
+                                 ("!selected", colors["surface"])],
+            indicatorforeground=[("disabled", colors["muted"]), ("selected", colors["text"]),
+                                 ("!selected", colors["text"])],
+        )
         style.configure("TCombobox", fieldbackground=colors["surface"], foreground=colors["text"],
                         arrowcolor=colors["text"])
         style.map(
@@ -126,7 +140,7 @@ class AppearanceMixin:
                 canvas.configure(background=self.palette["canvas"])
         for plot in (getattr(self, name, None) for name in (
                 "performance_plot", "bem_plot", "residual_plot", "outer_plot", "simple_bem_plot",
-                "run_tsr_plot")):
+                "run_tsr_plot", "graph_plot")):
             if plot:
                 plot.set_palette({key: self.palette[key] for key in ("canvas", "text", "muted", "grid", "axis")})
         if getattr(self, "performance_plot", None):
