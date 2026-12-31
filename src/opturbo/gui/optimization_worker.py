@@ -234,13 +234,35 @@ class OptimizationWorkerMixin:
                     self.mesh_study_progress.configure(value=int(payload))
                 elif kind == "run_sweep_progress":
                     self.progress.configure(value=int(payload))
+                elif kind == "parameter_study_progress":
+                    update = payload  # type: ignore[assignment]
+                    self.graph_study_progress.configure(
+                        maximum=int(update["total"]), value=int(update["completed"]))
+                    if update.get("status") == "running":
+                        self.graph_study_status_var.set(
+                            f"Running study row {update['completed'] + 1}/"
+                            f"{update['total']}: {update['row_id']}")
+                    else:
+                        self.graph_study_status_var.set(
+                            f"Processed {update['completed']}/{update['total']} rows; "
+                            f"{update['row_id']}: {update['status']}.")
                 elif kind == "done":
+                    parameter_study = self.active_task == "parameter_study"
                     self.status_var.set(str(payload))
                     self._append_log(str(payload))
+                    if parameter_study:
+                        self.graph_study_status_var.set(str(payload))
+                        if self.graph_source_mode_var.get() == "Saved results":
+                            self._refresh_graph_saved_results()
                     self._set_running(False)
                 elif kind == "error":
+                    parameter_study = self.active_task == "parameter_study"
                     self.status_var.set("Run failed")
                     self._append_log("ERROR: " + str(payload))
+                    if parameter_study:
+                        self.graph_study_status_var.set("Study stopped by an error: " + str(payload))
+                        if self.graph_source_mode_var.get() == "Saved results":
+                            self._refresh_graph_saved_results()
                     self._set_running(False)
                     messagebox.showerror("OpTurbo run failed", str(payload))
         except queue.Empty:

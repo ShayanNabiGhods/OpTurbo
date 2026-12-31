@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import sys
 import time
+import textwrap
 
 from .....models import ProjectConfig
 from opturbo.pipeline.process import require_executable, run_streaming, windows_path
@@ -112,24 +113,25 @@ class AnsysMeshingStage(PipelineStage):
     @staticmethod
     def workbench_journal(scdoc: Path, mesh_script: Path, project: Path) -> str:
         """Build a Workbench journal with candidate-specific paths."""
-        return f'''# encoding: utf-8
-SetScriptVersion(Version="24.2.133")
-Reset()
-template = GetTemplate(TemplateName="Fluid Flow")
-system = template.CreateSystem()
-geometry = system.GetContainer(ComponentName="Geometry")
-geometry.SetFile(FilePath=r"{windows_path(scdoc)}")
-mesh_component = system.GetComponent(Name="Mesh")
-mesh_component.Refresh()
-try:
-    editor = system.GetContainer(ComponentName="Model")
-except:
-    editor = system.GetContainer(ComponentName="Mesh")
-editor.Edit(Interactive=False)
-with open(r"{windows_path(mesh_script)}", "r") as handle:
-    commands = handle.read()
-editor.SendCommand(Command=commands, Language="Python")
-editor.Exit()
-mesh_component.Update()
-Save(FilePath=r"{windows_path(project)}", Overwrite=True)
-'''
+        return textwrap.dedent(f'''\
+            # encoding: utf-8
+            SetScriptVersion(Version="24.2.133")
+            Reset()
+            template = GetTemplate(TemplateName="Fluid Flow")
+            system = template.CreateSystem()
+            geometry = system.GetContainer(ComponentName="Geometry")
+            geometry.SetFile(FilePath=r"{windows_path(scdoc)}")
+            mesh_component = system.GetComponent(Name="Mesh")
+            mesh_component.Refresh()
+            try:
+                editor = system.GetContainer(ComponentName="Model")
+            except:
+                editor = system.GetContainer(ComponentName="Mesh")
+            editor.Edit(Interactive=False)
+            with open(r"{windows_path(mesh_script)}", "r") as handle:
+                commands = handle.read()
+            editor.SendCommand(Command=commands, Language="Python")
+            editor.Exit()
+            mesh_component.Update()
+            Save(FilePath=r"{windows_path(project)}", Overwrite=True)
+            ''')

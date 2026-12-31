@@ -14,6 +14,8 @@ from .config_editor import ConfigEditorMixin
 from .design_form import DesignFormMixin
 from .design_preview import DesignPreviewMixin
 from .duct_preview import DuctPreviewMixin
+from .graph_explorer_run import GraphExplorerRunMixin
+from .graph_explorer_view import GraphExplorerViewMixin
 from .layout import LayoutMixin
 from .mesh_study_run import MeshStudyRunMixin
 from .mesh_study_settings import MeshStudySettingsMixin
@@ -53,6 +55,8 @@ class OpTurboWindow(
     OptimizationWorkerMixin,
     MonitorViewMixin,
     MonitorResultsMixin,
+    GraphExplorerRunMixin,
+    GraphExplorerViewMixin,
     SimpleBemViewMixin,
     LayoutMixin,
 ):

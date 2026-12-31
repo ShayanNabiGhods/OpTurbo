@@ -48,6 +48,21 @@ class LinePlot(tk.Canvas):
         self.delete("all")
         width, height = max(self.winfo_width(), 200), max(self.winfo_height(), 140)
         left, top, right, bottom = 70, 40, width - 18, height - 48
+        legend_available = max(1, right - left)
+        legend_widths = [
+            min(legend_available, max(90, len(name) * 6 + 34))
+            for name, _items in self.series
+        ]
+        legend_gap = 8
+        legend_total = sum(legend_widths) + legend_gap * max(0, len(legend_widths) - 1)
+        if legend_total > legend_available and legend_widths:
+            item_width = max(
+                1, (legend_available - legend_gap * (len(legend_widths) - 1))
+                // len(legend_widths),
+            )
+            legend_widths = [item_width] * len(legend_widths)
+            legend_total = item_width * len(legend_widths) + legend_gap * (len(legend_widths) - 1)
+        legend_x = right - legend_total
         self.create_text(12, 10, text=self.title, anchor="nw", font=("Segoe UI", 10, "bold"), fill=self.palette["text"])
         self.create_line(left, top, left, bottom, right, bottom, fill=self.palette["axis"])
         self.create_text((left + right) / 2, height - 8, text=self.x_label, fill=self.palette["muted"], font=("Segoe UI", 8))
@@ -144,11 +159,15 @@ class LinePlot(tk.Canvas):
             elif len(coordinates) == 2:
                 self.create_oval(coordinates[0] - 2, coordinates[1] - 2,
                                  coordinates[0] + 2, coordinates[1] + 2, fill=color)
-            legend_x = right - 90 * (len(self.series) - series_index)
+            item_width = legend_widths[series_index]
             if self.scatter:
                 radius = max(1, self.marker_size) / 2
                 self.create_oval(legend_x + 9 - radius, 17 - radius, legend_x + 9 + radius,
                                  17 + radius, fill=color, outline=color)
             else:
                 self.create_line(legend_x, 17, legend_x + 18, 17, fill=color, width=3)
-            self.create_text(legend_x + 23, 17, text=name, anchor="w", font=("Segoe UI", 8), fill=self.palette["text"])
+            self.create_text(
+                legend_x + 23, 17, text=name, anchor="w", width=max(1, item_width - 23),
+                font=("Segoe UI", 8), fill=self.palette["text"],
+            )
+            legend_x += item_width + legend_gap

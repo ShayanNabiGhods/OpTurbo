@@ -144,6 +144,13 @@ class OptimizationControlsMixin:
         self._apply_workflow_mode(running)
         self._update_resume_button(running)
         self._update_mesh_study_resume_button(running)
+        if hasattr(self, "graph_run_study_button"):
+            self.graph_run_study_button.configure(
+                state="disabled" if running else "normal")
+        if hasattr(self, "graph_stop_study_button"):
+            study_running = running and self.active_task == "parameter_study"
+            self.graph_stop_study_button.configure(
+                state="normal" if study_running else "disabled")
         self.stop_button.configure(state="normal" if running else "disabled")
         self.terminate_button.configure(state="normal" if running else "disabled")
         if hasattr(self, "mesh_study_manual_button"):

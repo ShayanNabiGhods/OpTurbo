@@ -46,4 +46,5 @@ class LayoutMixin:
         self._build_mesh_study_tab()
         self._build_optimization_tab()
         self._build_monitor_tab()
+        self._build_graph_explorer_tab()
         self._build_accessibility_tab()
